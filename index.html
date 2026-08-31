@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>朝陽科技大學環管系—綠領人才衝刺測驗(115年)</title>
+<style>
+:root{--green:#1f7a55;--green2:#e8f5ee;--red:#b42318;--red2:#fff0ee;--ink:#1f2937;--muted:#667085;--line:#d0d5dd;--bg:#f7f9f8;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",Arial,sans-serif;line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:20px 14px 60px}.hero{padding:22px 0 14px}.hero h1{font-size:28px;margin:0 0 6px}.hero p{margin:0;color:var(--muted)}
+.card{background:var(--card);border:1px solid #e4e7ec;border-radius:14px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#f9fafb;border-radius:10px;padding:12px;text-align:center}.stat b{display:block;font-size:22px}.stat span{font-size:13px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}label{font-size:14px;color:#344054}input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:9px;margin-top:5px;background:white}input:required:invalid{box-shadow:none}
+.req{color:var(--red);font-weight:700}button{font-size:16px;border:0;border-radius:9px;padding:11px 16px;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#eef2f1;color:#234}.danger{background:#fff1f0;color:#b42318;border:1px solid #fecdca}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}.bar{height:9px;border-radius:8px;background:#eaecf0;overflow:hidden}.bar>div{height:100%;background:var(--green);width:0}.quizhead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.tag{display:inline-block;background:var(--green2);color:#176b49;padding:4px 9px;border-radius:20px;font-size:13px;margin-right:5px}.qtext{font-size:20px;font-weight:650;margin:18px 0}.option{display:flex;gap:10px;border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0;cursor:pointer}.option:hover{background:#f8faf9}.option input{width:auto;margin:4px 0 0}.option.selected{border-color:var(--green);background:var(--green2)}
+.notice{padding:10px 12px;border-radius:9px;background:#fffaeb;color:#7a5b00;margin:10px 0}.score{font-size:44px;font-weight:800;color:var(--green)}.weak{background:#fffaeb;border:1px solid #fedf89;border-radius:10px;padding:12px}.review{border-left:6px solid var(--line)}.review.correct{border-left-color:var(--green);background:#fbfffc}.review.wrong{border-left-color:var(--red);background:#fffafa}.review .status.correct{color:var(--green);font-weight:700}.review .status.wrong{color:var(--red);font-weight:700}.ansline{padding:8px 10px;border-radius:8px;margin:6px 0}.ansline.mine-wrong{background:var(--red2);color:var(--red)}.ansline.right{background:var(--green2);color:#176b49}.explain{white-space:pre-line;background:#f8fafc;padding:12px;border-radius:9px;margin-top:10px}.small{font-size:13px;color:var(--muted)}
+@media(max-width:650px){.grid{grid-template-columns:repeat(2,1fr)}.formgrid{grid-template-columns:1fr}.quizhead{display:block}.qtext{font-size:18px}.actions button{flex:1 1 120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><h1>朝陽科技大學環管系—綠領人才衝刺測驗(115年)</h1><p>正式題庫 593 題；每回最多 50 題。答對後不再出題，答錯題會保留並於後續測驗再練習。</p></div>
+
+  <section id="homeView">
+    <div class="notice"><b>測驗說明：</b>此測驗題目由 AI 生成，若題目、答案或解析有疑義，請以課程教材內容為準。</div>
+    <div class="card">
+      <div class="grid">
+        <div class="stat"><b id="totalCount">-</b><span>正式題庫</span></div>
+        <div class="stat"><b id="masteredCount">0</b><span>已答對</span></div>
+        <div class="stat"><b id="wrongCount">0</b><span>目前錯題</span></div>
+        <div class="stat"><b id="remainCount">-</b><span>待練習</span></div>
+      </div>
+      <div style="margin-top:12px" class="bar"><div id="masterBar"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="formgrid">
+        <label>班級 <span class="req">＊必填</span><input id="className" required autocomplete="organization-title" placeholder="例如：環管三A"></label>
+        <label>學號 <span class="req">＊必填</span><input id="studentId" required autocomplete="username" placeholder="請輸入學號"></label>
+        <label>姓名 <span class="req">＊必填</span><input id="studentName" required autocomplete="name" placeholder="請輸入姓名"></label>
+      </div>
+      <div id="homeMsg" class="notice hidden"></div>
+      <div class="actions">
+        <button class="primary" id="startBtn">開始 50 題測驗</button>
+        <button class="secondary" id="resumeBtn" style="display:none">繼續未完成測驗</button>
+        <button class="danger" id="resetBtn">清除我的學習紀錄</button>
+      </div>
+      <p class="small">學習進度保存在目前瀏覽器。班級、學號、姓名三欄皆須填寫；換裝置或清除瀏覽器資料後，個人學習進度會重新開始。</p>
+    </div>
+  </section>
+
+  <section id="quizView" class="hidden">
+    <div class="card">
+      <div class="quizhead">
+        <div><span id="subjectTag" class="tag"></span><span id="chapterTag" class="tag"></span></div>
+        <div><b id="qCounter"></b><div class="small" id="answeredCounter"></div></div>
+      </div>
+      <div style="margin-top:12px" class="bar"><div id="quizBar"></div></div>
+      <div class="qtext" id="questionText"></div>
+      <div id="optionsBox"></div>
+      <div class="actions">
+        <button class="secondary" id="prevBtn">上一題</button>
+        <button class="secondary" id="nextBtn">下一題</button>
+        <button class="primary" id="submitBtn">交卷</button>
+      </div>
+      <div id="quizMsg" class="notice hidden"></div>
+    </div>
+  </section>
+
+  <section id="resultView" class="hidden">
+    <div class="card">
+      <div class="quizhead">
+        <div><div class="small">本次成績</div><div class="score" id="scoreText"></div></div>
+        <div id="resultMeta"></div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <div class="stat"><b id="correctText"></b><span>答對</span></div>
+        <div class="stat"><b id="wrongText"></b><span>答錯／未答</span></div>
+        <div class="stat"><b id="progressText"></b><span>累計已掌握</span></div>
+        <div class="stat"><b id="leftText"></b><span>剩餘待練習</span></div>
+      </div>
+      <div id="weakBox" class="weak" style="margin-top:14px"></div>
+      <div class="actions"><button class="primary" id="backHomeBtn">回首頁／再測一次</button></div>
+    </div>
+    <h2>本次題目、答案與解析</h2>
+    <div id="reviewBox"></div>
+  </section>
+</div>
+<script src="questions.js"></script>
+<script src="config.js"></script>
+<script>
+(function(){
+'use strict';
+const BANK=window.QUESTION_BANK||[];
+const CFG=window.QUIZ_CONFIG||{};
+const $=id=>document.getElementById(id);
+const PROFILE_KEY='cyutGreenQuizProfilesV2';
+const CURRENT_KEY='cyutGreenQuizCurrentV2';
+const LAST_KEY='cyutGreenQuizLastIdentityV2';
+let currentIndex=0,currentQuestions=[],answers={},activeKey='',activeStudentId='';
+
+function profileKey(className,studentId){return className.trim()+'::'+studentId.trim()}
+function loadProfiles(){try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}')}catch(e){return {}}}
+function saveProfiles(p){localStorage.setItem(PROFILE_KEY,JSON.stringify(p))}
+function getIdentity(){return {className:$('className').value.trim(),studentId:$('studentId').value.trim(),studentName:$('studentName').value.trim()}}
+function getProfile(key){const ps=loadProfiles();return ps[key]||{progress:{},sessions:0,analytics:{subjects:{},chapters:{}},history:[]}}
+function putProfile(key,p){const ps=loadProfiles();ps[key]=p;saveProfiles(ps)}
+function shuffle(a){const x=a.slice();for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function pct(n,d){return d?Math.round(n/d*100):0}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function loadIdentity(){try{const last=JSON.parse(localStorage.getItem(LAST_KEY)||'null');if(last){$('className').value=last.className||'';$('studentId').value=last.studentId||'';$('studentName').value=last.studentName||''}}catch(e){}}
+function currentIdentityKey(){const i=getIdentity();return i.className&&i.studentId?profileKey(i.className,i.studentId):''}
+function refreshHome(){
+ const key=currentIdentityKey();const p=key?getProfile(key):{progress:{}};
+ const mastered=Object.values(p.progress||{}).filter(x=>x==='mastered').length;
+ const wrong=Object.values(p.progress||{}).filter(x=>x==='wrong').length;
+ $('totalCount').textContent=BANK.length;$('masteredCount').textContent=mastered;$('wrongCount').textContent=wrong;$('remainCount').textContent=BANK.length-mastered;
+ $('masterBar').style.width=pct(mastered,BANK.length)+'%';
+ const cur=loadCurrent();$('resumeBtn').style.display=(cur&&key&&cur.profileKey===key)?'inline-block':'none';
+}
+function showMsg(id,msg){const el=$(id);el.textContent=msg;el.classList.remove('hidden')}
+function hideMsg(id){$(id).classList.add('hidden')}
+function showView(name){['homeView','quizView','resultView'].forEach(x=>$(x).classList.toggle('hidden',x!==name));window.scrollTo({top:0,behavior:'smooth'})}
+
+function interleaveCandidates(list,progress){
+ const wrong=shuffle(list.filter(q=>progress[q.id]==='wrong'));
+ const fresh=shuffle(list.filter(q=>progress[q.id]!=='wrong'));
+ const out=[];let wi=0,fi=0;
+ while(wi<wrong.length||fi<fresh.length){if(wi<wrong.length)out.push(wrong[wi++]);for(let k=0;k<2&&fi<fresh.length;k++)out.push(fresh[fi++])}
+ return out;
+}
+function selectQuestions(profile,count){
+ const eligible=BANK.filter(q=>profile.progress[q.id]!=='mastered');
+ if(eligible.length<=count)return shuffle(eligible);
+ const session=profile.sessions||0;const subjOrder=['1','2','3','4'];const extraStart=session%4;
+ const targets={'1':12,'2':12,'3':12,'4':12};targets[subjOrder[extraStart]]++;targets[subjOrder[(extraStart+1)%4]]++;
+ const chosen=[],used=new Set();
+ for(const s of subjOrder){
+   const sub=eligible.filter(q=>q.subject===s);const chapters=[...new Set(sub.map(q=>q.chapter))].sort((a,b)=>Number(a)-Number(b));
+   const pools={};chapters.forEach(ch=>pools[ch]=interleaveCandidates(sub.filter(q=>q.chapter===ch),profile.progress));const ptr={};chapters.forEach(ch=>ptr[ch]=0);
+   let need=targets[s],guard=0,offset=session%Math.max(chapters.length,1);
+   while(need>0&&guard<5000&&chapters.length){const ch=chapters[(guard+offset)%chapters.length];const q=pools[ch][ptr[ch]++];if(q&&!used.has(q.id)){chosen.push(q);used.add(q.id);need--}guard++;if(guard>chapters.length*10&&!chapters.some(c=>ptr[c]<pools[c].length))break}
+ }
+ if(chosen.length<count){const remain=interleaveCandidates(eligible.filter(q=>!used.has(q.id)),profile.progress);for(const q of remain){if(chosen.length>=count)break;chosen.push(q);used.add(q.id)}}
+ return shuffle(chosen.slice(0,count));
+}
+function saveCurrent(){if(!activeKey)return;localStorage.setItem(CURRENT_KEY,JSON.stringify({profileKey:activeKey,studentId:activeStudentId,questionIds:currentQuestions.map(q=>q.id),answers,currentIndex}))}
+function loadCurrent(){try{return JSON.parse(localStorage.getItem(CURRENT_KEY)||'null')}catch(e){return null}}
+function clearCurrent(){localStorage.removeItem(CURRENT_KEY)}
+
+function beginNew(){
+ hideMsg('homeMsg');const idn=getIdentity();
+ if(!idn.className||!idn.studentId||!idn.studentName){showMsg('homeMsg','請完整填寫班級、學號與姓名，三欄皆為必填。');return}
+ activeKey=profileKey(idn.className,idn.studentId);activeStudentId=idn.studentId;localStorage.setItem(LAST_KEY,JSON.stringify(idn));
+ const p=getProfile(activeKey);p.name=idn.studentName;p.className=idn.className;p.studentId=idn.studentId;putProfile(activeKey,p);
+ currentQuestions=selectQuestions(p,Math.min(50,BANK.length));answers={};currentIndex=0;
+ if(!currentQuestions.length){showMsg('homeMsg','恭喜，所有題目都已答對。若要重新練習，可清除學習紀錄。');return}
+ saveCurrent();renderQuestion();showView('quizView');
+}
+function resume(){const cur=loadCurrent();if(!cur)return;activeKey=cur.profileKey;activeStudentId=cur.studentId;const map=new Map(BANK.map(q=>[q.id,q]));currentQuestions=cur.questionIds.map(id=>map.get(id)).filter(Boolean);answers=cur.answers||{};currentIndex=Math.min(cur.currentIndex||0,currentQuestions.length-1);renderQuestion();showView('quizView')}
+function renderQuestion(){
+ const q=currentQuestions[currentIndex];if(!q)return;
+ $('subjectTag').textContent=q.subjectName;$('chapterTag').textContent='第'+q.chapter+'章｜'+q.chapterName;
+ $('qCounter').textContent=`第 ${currentIndex+1} / ${currentQuestions.length} 題`;$('answeredCounter').textContent=`已作答 ${Object.keys(answers).length} / ${currentQuestions.length}`;$('quizBar').style.width=((currentIndex+1)/currentQuestions.length*100)+'%';
+ $('questionText').textContent=q.question;const box=$('optionsBox');box.innerHTML='';
+ for(const letter of ['A','B','C','D']){const lab=document.createElement('label');lab.className='option'+(answers[q.id]===letter?' selected':'');const inp=document.createElement('input');inp.type='radio';inp.name='opt';inp.value=letter;inp.checked=answers[q.id]===letter;inp.addEventListener('change',()=>{answers[q.id]=letter;saveCurrent();renderQuestion()});const span=document.createElement('span');span.textContent=`(${letter}) ${q.options[letter]}`;lab.append(inp,span);box.appendChild(lab)}
+ $('prevBtn').disabled=currentIndex===0;$('nextBtn').disabled=currentIndex===currentQuestions.length-1;hideMsg('quizMsg');saveCurrent();
+}
+function submitQuiz(){
+ const unanswered=currentQuestions.filter(q=>!answers[q.id]).length;if(unanswered&&!confirm(`還有 ${unanswered} 題未作答，未作答會算錯。仍要交卷嗎？`))return;
+ const profile=getProfile(activeKey);let correct=0;const details=[];const sStat={},cStat={};
+ for(const q of currentQuestions){const mine=answers[q.id]||'';const ok=mine===q.answer;if(ok)correct++;profile.progress[q.id]=ok?'mastered':'wrong';const sk=q.subject,ck=q.chapter;if(!sStat[sk])sStat[sk]={c:0,t:0};if(!cStat[ck])cStat[ck]={c:0,t:0,name:q.chapterName};sStat[sk].t++;cStat[ck].t++;if(ok){sStat[sk].c++;cStat[ck].c++}details.push({q,mine,ok});const sas=profile.analytics.subjects[sk]||(profile.analytics.subjects[sk]={c:0,t:0});sas.t++;if(ok)sas.c++;const cas=profile.analytics.chapters[ck]||(profile.analytics.chapters[ck]={c:0,t:0,name:q.chapterName});cas.t++;if(ok)cas.c++}
+ profile.sessions=(profile.sessions||0)+1;profile.history=profile.history||[];const score=Math.round(correct/currentQuestions.length*100);profile.history.push({time:new Date().toISOString(),score,total:currentQuestions.length,correct});if(profile.history.length>30)profile.history=profile.history.slice(-30);putProfile(activeKey,profile);clearCurrent();renderResult(profile,details,score,correct,cStat);sendResult(profile,score,correct,currentQuestions.length,sStat,cStat,details);showView('resultView');
+}
+function renderResult(profile,details,score,correct,cStat){
+ $('scoreText').textContent=score+' 分';$('resultMeta').innerHTML=`<b>第 ${profile.sessions} 次測驗</b><div class="small">${esc(profile.className||'')}｜${esc(profile.studentId||'')}｜${esc(profile.name||'')}</div>`;$('correctText').textContent=correct;$('wrongText').textContent=details.length-correct;
+ const mastered=Object.values(profile.progress).filter(x=>x==='mastered').length;$('progressText').textContent=mastered;$('leftText').textContent=BANK.length-mastered;
+ const weak=Object.entries(cStat).map(([ch,v])=>({ch,...v,rate:pct(v.c,v.t)})).sort((a,b)=>a.rate-b.rate||Number(a.ch)-Number(b.ch)).slice(0,3);$('weakBox').innerHTML='<b>本次較需加強：</b> '+(weak.length?weak.map(x=>`第${esc(x.ch)}章 ${esc(x.name)}（${x.rate}%）`).join('、'):'本次無資料');
+ const rb=$('reviewBox');rb.innerHTML='';details.forEach((d,i)=>{const q=d.q;const div=document.createElement('div');div.className='card review '+(d.ok?'correct':'wrong');let options='';for(const l of ['A','B','C','D'])options+=`<div class="ansline ${l===q.answer?'right':''} ${(!d.ok&&l===d.mine)?'mine-wrong':''}">(${l}) ${esc(q.options[l])}</div>`;div.innerHTML=`<div class="status ${d.ok?'correct':'wrong'}">${d.ok?'✅ 答對':'❌ 答錯'}｜第 ${i+1} 題</div><div class="small">${esc(q.subjectName)}｜第${esc(q.chapter)}章${q.topic?'｜考點：'+esc(q.topic):''}</div><h3>${esc(q.question)}</h3>${options}<p><b>你的答案：</b>${d.mine?esc(d.mine):'未作答'}　 <b>正確答案：</b>${esc(q.answer)}</p><div class="explain"><b>解析</b>\n${esc(q.explanation)}</div>`;rb.appendChild(div)});
+}
+function sendResult(profile,score,correct,total,sStat,cStat,details){
+ const ep=(CFG.sheetEndpoint||'').trim();if(!ep)return;
+ const subjectStats={};
+ Object.entries(sStat).forEach(([s,v])=>{subjectStats[s]={correct:v.c,total:v.t};});
+ const chapterStats={};
+ Object.entries(cStat).forEach(([ch,v])=>{chapterStats[ch]={correct:v.c,total:v.t,name:v.name||''};});
+ const questionStats=details.map(d=>({id:d.q.id,correct:!!d.ok,subject:d.q.subject||'',chapter:d.q.chapter||'',chapterName:d.q.chapterName||'',topic:d.q.topic||''}));
+ const weak=Object.entries(cStat).map(([ch,v])=>({ch,...v,rate:pct(v.c,v.t)})).sort((a,b)=>a.rate-b.rate||Number(a.ch)-Number(b.ch)).slice(0,3).map(x=>`第${x.ch}章 ${x.rate}%`).join('；');
+ const payload=new URLSearchParams({
+   className:profile.className||'',studentId:profile.studentId||activeStudentId,studentName:profile.name||'',
+   sessionNo:String(profile.sessions),total:String(total),score:String(score),correct:String(correct),wrong:String(total-correct),
+   weakChapters:weak,wrongIds:details.filter(x=>!x.ok).map(x=>x.q.id).join(','),
+   subjectStats:JSON.stringify(subjectStats),chapterStats:JSON.stringify(chapterStats),questionStats:JSON.stringify(questionStats)
+ });
+ fetch(ep,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:payload}).catch(()=>{});
+}
+
+$('startBtn').addEventListener('click',beginNew);$('resumeBtn').addEventListener('click',resume);$('prevBtn').addEventListener('click',()=>{if(currentIndex>0){currentIndex--;renderQuestion()}});$('nextBtn').addEventListener('click',()=>{if(currentIndex<currentQuestions.length-1){currentIndex++;renderQuestion()}});$('submitBtn').addEventListener('click',submitQuiz);$('backHomeBtn').addEventListener('click',()=>{refreshHome();showView('homeView')});
+['className','studentId','studentName'].forEach(id=>$(id).addEventListener('change',()=>{refreshHome()}));
+$('resetBtn').addEventListener('click',()=>{const idn=getIdentity();if(!idn.className||!idn.studentId){showMsg('homeMsg','請先輸入班級與學號，再清除該學生的紀錄。');return}const key=profileKey(idn.className,idn.studentId);if(!confirm('確定清除這個班級與學號在此瀏覽器的所有學習進度？'))return;const ps=loadProfiles();delete ps[key];saveProfiles(ps);const cur=loadCurrent();if(cur&&cur.profileKey===key)clearCurrent();refreshHome();showMsg('homeMsg','已清除學習紀錄。')});
+loadIdentity();refreshHome();
+})();
+</script>
+</body>
+</html>
